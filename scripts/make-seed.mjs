@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const esc = (s) => `'${String(s).replace(/'/g, "''")}'`;
-const COLS = ['name', 'age_group', 'gender', 'nationality', 'region', 'job', 'family', 'mbti', 'blood_type', 'tone_type', 'sample', 'speech_rules', 'username', 'nickname', 'email'];
+const COLS = ['name', 'age_group', 'gender', 'nationality', 'region', 'job', 'family', 'mbti', 'blood_type', 'tone_type', 'sample', 'speech_rules', 'username', 'nickname', 'email', 'hometown', 'tagline', 'intro'];
 const parts = readFileSync(join(root, 'data/characters.txt'), 'utf8')
   .split('\n').map((l) => l.trim()).filter(Boolean)
   .map((l) => {
@@ -20,10 +20,10 @@ writeFileSync(join(root, 'lib/seed-data.js'),
 
 const sql = `-- 기본 캐릭터 100명 (이름이 같은 캐릭터가 이미 있으면 건너뜀)
 insert into public.cc_characters
-  (name, age_group, gender, nationality, region, job, family, mbti, blood_type, tone_type, sample, speech_rules, username, nickname, email)
+  (name, age_group, gender, nationality, region, job, family, mbti, blood_type, tone_type, sample, speech_rules, username, nickname, email, hometown, tagline, intro)
 select v.* from (values
 ${rows.join(',\n')}
-) as v(name, age_group, gender, nationality, region, job, family, mbti, blood_type, tone_type, sample, speech_rules, username, nickname, email)
+) as v(name, age_group, gender, nationality, region, job, family, mbti, blood_type, tone_type, sample, speech_rules, username, nickname, email, hometown, tagline, intro)
 where not exists (select 1 from public.cc_characters c where c.name = v.name);
 `;
 writeFileSync(join(root, 'sql/002_seed.sql'), sql);

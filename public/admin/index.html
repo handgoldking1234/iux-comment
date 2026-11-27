@@ -95,6 +95,11 @@
   .title { font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .meta { font-size:13px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .quote { font-size:13px; color:var(--ink); margin-top:2px; }
+  .intro { font-size:14px; color:var(--ink); margin-top:8px; padding:8px 12px; background:var(--surface); border-radius:10px; border-top-left-radius:2px; width:fit-content; max-width:100%; }
+  .row:hover .intro { background:#fff; }
+  .row.char { align-items:flex-start; padding-top:14px; padding-bottom:14px; }
+  .row.char .side { padding-top:6px; }
+  .tagline { font-weight:800; font-size:16px; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .chips { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
   .chip { font-size:12px; font-weight:700; border-radius:999px; padding:2px 8px; background:var(--surface); color:var(--sub); }
   .chip.dark { background:var(--ink); color:#fff; }
@@ -338,7 +343,7 @@
       if (f.jp && m[3] !== f.jp[0]) return false;
       if (f.region && (c.region || '').split(' ')[0] !== f.region) return false;
       if (f.nation && c.nationality !== f.nation) return false;
-      if (q && [c.name, c.username, c.nickname, c.email, c.job].join(' ').toLowerCase().indexOf(q) < 0) return false;
+      if (q && [c.name, c.username, c.nickname, c.email, c.job, c.tagline, c.intro, c.hometown].join(' ').toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
     var key = { '나이대순': 'age_group', '성별순': 'gender', '지역순': 'region', 'MBTI순': 'mbti', '말투순': 'tone_type', '이름순': 'name', '아이디순': 'username' }[f.sort];
@@ -346,13 +351,14 @@
     return out;
   }
   function charRow(c, side) {
-    return h('div', { class: 'row' }, [
+    return h('div', { class: 'row char' }, [
       avatar(c),
       h('div', { class: 'grow' }, [
-        h('div', { class: 'title' }, [c.name + '  ', h('span', { class: 'meta', text: c.nickname ? c.nickname : '' })]),
-        h('div', { class: 'meta', text: '@' + (c.username || '-') + ' · ' + (c.email || '이메일 없음') }),
-        h('div', { class: 'chips' }, [c.age_group + ' ' + c.gender, c.job, c.region, c.nationality !== '한국' ? c.nationality : '', c.mbti, c.tone_type]
-          .filter(Boolean).map(function (t, i) { return h('span', { class: 'chip' + (i === 5 ? ' dark' : ''), text: t }); }))
+        h('div', { class: 'tagline', text: c.tagline || c.name }),
+        h('div', { class: 'meta', text: [c.nickname, '@' + (c.username || '-'), c.email || '이메일 없음'].filter(Boolean).join(' · ') }),
+        h('div', { class: 'chips' }, [c.age_group + ' ' + c.gender, c.job, c.hometown ? c.hometown + ' 출생' : '', c.region !== c.hometown ? c.region + ' 거주' : '', c.nationality !== '한국' ? c.nationality : '', c.mbti, h('span', { class: 'chip dark', text: c.tone_type })]
+          .filter(Boolean).map(function (t) { return typeof t === 'string' ? h('span', { class: 'chip', text: t }) : t; })),
+        c.intro ? h('div', { class: 'intro', text: '“' + c.intro + '”' }) : null
       ]),
       side ? h('div', { class: 'side' }, side) : null
     ]);
@@ -401,7 +407,7 @@
           });
         })
       ]));
-      var search = h('input', { type: 'search', placeholder: '이름, 아이디, 닉네임, 이메일, 직업 검색', value: state.q, 'aria-label': '캐릭터 검색' });
+      var search = h('input', { type: 'search', placeholder: '이름, 소개, 아이디, 닉네임, 직업, 출생지 검색', value: state.q, 'aria-label': '캐릭터 검색' });
       var list = h('div', { class: 'list' });
       var info = h('div', { class: 'count' });
       function draw() {
@@ -435,15 +441,20 @@
       job: h('input', { value: c.job || '' }), family: h('input', { value: c.family || '' }),
       mbti: sel(MBTIS, c.mbti, '선택 안 함'), blood_type: sel(['A','B','O','AB'], c.blood_type, '선택 안 함'),
       tone_type: sel(TONES, c.tone_type),
+      hometown: h('input', { value: c.hometown || '', maxlength: '30', placeholder: '예: 부산, 베트남 하노이' }),
+      tagline: h('input', { value: c.tagline || '', maxlength: '30', placeholder: '예: 탐구하는 연구원 혜원' }),
+      intro: h('textarea', { maxlength: '120', placeholder: '자기 말투로 쓴 짧은 자기소개' }),
       speech_rules: h('textarea', { placeholder: '예: 말끝에 "~네요"를 자주 쓴다. 관심사: 등산' }), sample: h('textarea', { placeholder: '이 캐릭터가 쓸 법한 댓글 한 줄' }),
       is_active: h('input', { type: 'checkbox' }), is_locked: h('input', { type: 'checkbox' })
     };
-    f.speech_rules.value = c.speech_rules || ''; f.sample.value = c.sample || '';
+    f.speech_rules.value = c.speech_rules || ''; f.sample.value = c.sample || ''; f.intro.value = c.intro || '';
     f.is_active.checked = c.is_active !== false; f.is_locked.checked = c.is_locked === true;
     var err = h('div', { class: 'err' });
-    var d = openDialog(c.id ? c.name + ' 수정' : '새 캐릭터', [
+    var d = openDialog(c.id ? (c.tagline || c.name) : '새 캐릭터', [
+      field('한 줄 소개 (예능식)', f.tagline),
+      field('자기소개 (본인 말투)', f.intro),
       h('div', { class: 'grid2' }, [field('이름', f.name), field('닉네임', f.nickname), field('아이디', f.username), field('이메일', f.email)]),
-      h('div', { class: 'grid2' }, [field('나이대', f.age_group), field('성별', f.gender), field('국적', f.nationality), field('사는 지역', f.region),
+      h('div', { class: 'grid2' }, [field('나이대', f.age_group), field('성별', f.gender), field('국적', f.nationality), field('출생지', f.hometown), field('사는 지역', f.region),
         field('직업', f.job), field('가족', f.family), field('MBTI', f.mbti), field('혈액형', f.blood_type)]),
       field('말투 유형', f.tone_type),
       field('말버릇·관심사', f.speech_rules),
