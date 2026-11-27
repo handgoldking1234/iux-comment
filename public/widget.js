@@ -49,12 +49,12 @@
   css.textContent =
     ':host{all:initial}' +
     '.box{font:14px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#1f2933;' +
-    'border:1px dashed #9aa5b1;border-radius:10px;padding:12px 14px;margin:16px 0;background:#f7f9fb}' +
+    'border:1px dashed #bfdbfe;border-radius:12px;padding:12px 14px;margin:16px 0;background:#eff6ff}' +
     '.head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}' +
     '.title{font-weight:700}' +
-    '.badge{font-size:11px;font-weight:700;color:#fff;background:#52606d;border-radius:4px;padding:1px 6px}' +
+    '.badge{font-size:11px;font-weight:700;color:#fff;background:#2563eb;border-radius:999px;padding:1px 8px}' +
     '.note{font-size:12px;color:#52606d;margin:4px 0 8px}' +
-    '.item{border-top:1px solid #e4e7eb;padding:8px 0}' +
+    '.item{border-top:1px solid #dbeafe;padding:8px 0}' +
     '.who{font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}' +
     '.name{font-weight:700}.label{color:#52606d}' +
     '.text{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}' +
@@ -63,7 +63,7 @@
     'summary{cursor:pointer;font-weight:700}' +
     '.mini{font:12px system-ui,sans-serif;color:#52606d;margin:8px 0}' +
     '@media (prefers-color-scheme:dark){.box{background:#1f2933;color:#f5f7fa;border-color:#616e7c}' +
-    '.note,.label,button,.mini{color:#cbd2d9}.item{border-color:#3e4c59}.badge{background:#7b8794}}';
+    '.note,.label,button,.mini{color:#cbd2d9}.item{border-color:#3e4c59}.badge{background:#3b82f6}}';
   root.appendChild(css);
   var mount = el('div');
   root.appendChild(mount);
