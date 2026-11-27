@@ -1,0 +1,9 @@
+{
+  "name": "iux-comment",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI 캐릭터 댓글 서비스 (API + 위젯 + 관리 화면)",
+  "engines": { "node": "22.x" },
+  "scripts": { "test": "node test/run.mjs", "seed": "node scripts/make-seed.mjs" }
+}
